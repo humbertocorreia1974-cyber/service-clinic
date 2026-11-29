@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base =
     process.env.NEXTAUTH_URL?.replace(/\/$/, "") ??
-    "https://serviceclinic.com.br";
+    "https://service-clinic.jgnext.com";
 
   // Só rotas que existem de verdade como página — nada de slug de
   // detalhe que nunca foi implementado (ex.: /servicos/[slug],

@@ -12,7 +12,7 @@ import GuidePill from "@/components/guide-pill";
 const body = Inter({ subsets: ["latin"], weight: ["400","700"], variable: "--font-sans", display: "swap" });
 const display = Archivo({ subsets: ["latin"], weight: ["400","700"], variable: "--font-display", display: "swap" });
 
-const SITE_URL = process.env.NEXTAUTH_URL?.replace(/\/$/, "") || "https://serviceclinic.com.br";
+const SITE_URL = process.env.NEXTAUTH_URL?.replace(/\/$/, "") || "https://service-clinic.jgnext.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -26,6 +26,11 @@ export default function PrivacidadePage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+      <a href="/" aria-label="Service Clinic — página inicial" className="mb-8 inline-flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9" />
+        <span className="font-display text-lg font-bold tracking-tight text-fg">Service Clinic</span>
+      </a>
       <p className="text-sm font-medium uppercase tracking-wider text-accent">Service Clinic</p>
       <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-fg sm:text-4xl">
         Política de Privacidade
