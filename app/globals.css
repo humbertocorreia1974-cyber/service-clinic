@@ -58,3 +58,19 @@
     border-radius: 4px;
   }
 }
+
+/* 29/11: texto na cor de destaque (laranja) tinha contraste 2.7:1 sobre o fundo claro; versão escura do mesmo matiz (5.3:1) SÓ para texto — fundos/bordas seguem com --accent */
+.text-accent{color:hsl(32 88% 32%)}
+
+
+/* jgnext:polish — acabamento: texto legível (>=13px) e alvos de toque confortáveis no celular */
+.text-xs{font-size:.8125rem;line-height:1.25rem}
+[class*="text-[10px]"],[class*="text-[11px]"],[class*="text-[12px]"]{font-size:.8125rem !important;line-height:1.25rem}
+@media (max-width:1023px){
+  button,[role="button"],summary,a[class*="rounded"],a[class*="px-"]{min-height:44px;min-width:44px}
+  a[class*="rounded"],a[class*="px-"],button{display:inline-flex;align-items:center;justify-content:center}
+  nav a,footer li a,footer a{min-height:44px;display:inline-flex;align-items:center}
+  main a:not(p a):not(h1 a):not(h2 a):not(h3 a):not(h4 a):not(.leaflet-container a){min-height:44px;display:inline-flex;align-items:center}
+}
+html,body{overflow-x:clip} /* revelações com translateX fora da tela não criam rolagem lateral no celular */
+.sr-only-h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

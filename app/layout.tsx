@@ -1,4 +1,5 @@
 import { JgnextAssistant } from "@/components/jgnext-assistant";
+import { A11yPolish } from '@/components/a11y-polish';
 import CookieConsent from '@/components/cookie-consent';
 import { AppNav } from "@/components/app-nav";
 import { OfflineSyncBanner } from "@/components/offline-sync-banner";
@@ -74,6 +75,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen font-sans antialiased">
+        <A11yPolish />
         <Providers>
           <OfflineSyncBanner />
           <AppNav />
