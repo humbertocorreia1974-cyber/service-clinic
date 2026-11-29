@@ -50,6 +50,13 @@ export default async function ProdutoPage({ params }: { params: { id: string } }
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <header className="mb-6">
+        <a href="/" aria-label="Service Clinic — página inicial" className="inline-flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9" />
+          <span className="font-display text-lg font-bold tracking-tight text-fg">Service Clinic</span>
+        </a>
+      </header>
       <div className="flex items-center justify-between">
         <Link href="/pecas" className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-brand">
           <Icons.ArrowLeft className="h-3.5 w-3.5" /> Voltar ao catálogo
