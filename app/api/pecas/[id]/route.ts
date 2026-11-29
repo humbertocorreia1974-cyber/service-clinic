@@ -31,6 +31,23 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       data.minStockQty = Math.trunc(minStockQty);
     }
 
+    // Edição de ficha (nome, preço, fotos…) — mesma permissão do estoque.
+    if (typeof body?.name === "string" && body.name.trim()) data.name = body.name.trim().slice(0, 200);
+    if (body?.description !== undefined) data.description = body.description ? String(body.description).slice(0, 4000) : null;
+    if (body?.brand !== undefined) data.brand = body.brand ? String(body.brand).slice(0, 80) : null;
+    if (typeof body?.category === "string" && body.category) data.category = body.category.slice(0, 40);
+    if (body?.salePrice != null) {
+      const sp = Number(body.salePrice);
+      if (!Number.isFinite(sp) || sp < 0) return NextResponse.json({ error: "Preço inválido." }, { status: 400 });
+      data.salePrice = sp;
+    }
+    if (typeof body?.publicVisible === "boolean") data.publicVisible = body.publicVisible;
+    if (Array.isArray(body?.images)) {
+      const imgs = body.images.filter((u: unknown) => typeof u === "string" && /^https?:\/\//.test(u)).slice(0, 10);
+      data.images = imgs;
+      data.imageUrl = imgs[0] ?? null;
+    }
+
     if (!Object.keys(data).length) {
       return NextResponse.json({ error: "Nada para atualizar." }, { status: 400 });
     }
@@ -45,7 +62,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       prisma.part.update({
         where: { id: params.id },
         data,
-        select: { id: true, stockQty: true, minStockQty: true },
+        select: { id: true, stockQty: true, minStockQty: true, images: true },
       }),
       ...(delta !== 0
         ? [

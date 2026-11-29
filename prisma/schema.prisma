@@ -399,6 +399,7 @@ model Part {
   minStockQty    Int      @default(0)
   unit           String   @default("un")
   imageUrl       String?
+  images         String[] @default([])
   publicVisible  Boolean  @default(true)
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())

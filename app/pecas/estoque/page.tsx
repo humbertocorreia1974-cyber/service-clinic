@@ -26,7 +26,7 @@ export default async function EstoquePage() {
       </Link>
       <div className="mt-2 mb-1 flex flex-wrap items-end justify-between gap-2">
         <h1 className="font-display text-2xl font-bold text-fg">Estoque de peças</h1>
-        <Link href="/pecas/pedidos" className="text-sm font-medium text-brand underline-offset-4 hover:underline">Pedidos da loja →</Link>
+        <span className="flex gap-4"><Link href="/pecas/catalogo" className="text-sm font-medium text-brand underline-offset-4 hover:underline">Catálogo e fotos →</Link><Link href="/pecas/pedidos" className="text-sm font-medium text-brand underline-offset-4 hover:underline">Pedidos da loja →</Link></span>
       </div>
       <p className="mb-6 text-sm text-fg-muted">
         {parts.length} peça(s) ativa(s). Itens em vermelho estão no ou abaixo do estoque mínimo.

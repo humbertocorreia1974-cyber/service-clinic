@@ -8,6 +8,7 @@ import { categoryMeta } from "@/lib/part-categories";
 import { AddToCartButton } from "../add-to-cart-button";
 import { CartIndicator } from "../cart-indicator";
 import { ReviewFormClient } from "./review-form-client";
+import { Gallery } from "./gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -66,14 +67,15 @@ export default async function ProdutoPage({ params }: { params: { id: string } }
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <div className="relative">
-          <div className={`flex h-72 items-center justify-center rounded-2xl border border-border sm:h-96 ${accentBg}`}>
-            {part.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={part.imageUrl} alt={part.name} className="h-full w-full rounded-2xl object-cover" />
-            ) : (
-              <CategoryIcon name={meta.icon} className={`h-24 w-24 ${accentText} opacity-80`} />
-            )}
-          </div>
+          <Gallery
+            images={Array.from(new Set([part.imageUrl, ...part.images].filter((u): u is string => !!u)))}
+            name={part.name}
+            fallback={
+              <div className={`flex h-full w-full items-center justify-center rounded-2xl ${accentBg}`}>
+                <CategoryIcon name={meta.icon} className={`h-24 w-24 ${accentText} opacity-80`} />
+              </div>
+            }
+          />
           <span className={`absolute left-4 top-4 rounded-full bg-bg/90 px-3 py-1 text-xs font-medium ${accentText} shadow-sm`}>
             {meta.label}
           </span>
@@ -159,9 +161,29 @@ export default async function ProdutoPage({ params }: { params: { id: string } }
         <h2 className="font-display text-xl font-semibold text-fg">Avaliações</h2>
 
         {part.reviews.length === 0 ? (
-          <p className="mt-2 text-sm text-fg-muted">Nenhuma avaliação ainda.</p>
+          <p className="mt-2 text-sm text-fg-muted">Nenhuma avaliação ainda. Compartilhe sua experiência com este produto.</p>
         ) : (
           <div className="mt-4 space-y-4">
+            <div className="flex flex-wrap items-center gap-6 rounded-lg border border-border bg-surface p-4">
+              <div className="text-center">
+                <p className="font-display text-4xl font-bold text-fg">{avgRating.toFixed(1)}</p>
+                <p className="text-xs text-fg-muted">{part.reviews.length} avaliaç{part.reviews.length === 1 ? "ão" : "ões"}</p>
+              </div>
+              <div className="min-w-[180px] flex-1 space-y-1">
+                {[5, 4, 3, 2, 1].map((n) => {
+                  const c = part.reviews.filter((r) => r.rating === n).length;
+                  return (
+                    <div key={n} className="flex items-center gap-2 text-xs text-fg-muted">
+                      <span className="w-3">{n}</span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+                        <div className="h-full bg-accent" style={{ width: `${(c / part.reviews.length) * 100}%` }} />
+                      </div>
+                      <span className="w-6 text-right">{c}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
             {part.reviews.map((r) => (
               <div key={r.id} className="rounded-lg border border-border bg-surface p-4">
                 <div className="flex items-center justify-between gap-2">
