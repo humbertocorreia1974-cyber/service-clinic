@@ -4,6 +4,16 @@ export const metadata = { title: "Primeiros passos | Service Clinic", descriptio
 
 export default function GuiaPage() {
   return (
+    <>
+    <header className="border-b border-border bg-surface">
+      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+        <Link href="/" className="flex items-center gap-2.5">
+          <img src="/logo.svg" alt="Service Clinic" className="h-9 w-9 shrink-0 rounded-xl" />
+          <span className="font-display text-lg text-fg">Service Clinic</span>
+        </Link>
+        <Link href="/login" className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-brand-fg">Entrar</Link>
+      </div>
+    </header>
     <main className="mx-auto max-w-3xl px-4 py-10">
       <p className="text-sm font-medium uppercase tracking-wider text-brand">Primeiros passos</p>
       <h1 className="mt-1 font-display text-3xl text-fg sm:text-4xl">Como usar o Service Clinic</h1>
@@ -114,5 +124,6 @@ export default function GuiaPage() {
         <p className="mt-1 text-sm text-fg-muted">Volte ao chat do JGNEXT e escreva o que quer, por exemplo: &quot;troque o preço do meu produto principal&quot; ou &quot;coloque meu telefone no rodapé&quot;. Quando estiver satisfeito, peça: &quot;publique meu app&quot;.</p>
       </section>
     </main>
+    </>
   );
 }
