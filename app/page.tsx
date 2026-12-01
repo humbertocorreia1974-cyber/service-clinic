@@ -88,6 +88,7 @@ const FOOTER_LINKS = [
   { label: "Serviços", href: "/servicos" },
   { label: "Como usar a plataforma", href: "/primeiros-passos" },
   { label: "Orçamento com foto", href: "/orcamento" },
+  { label: "Acompanhe sua ordem de serviço", href: "/acompanhar" },
   { label: "Área atendida", href: "/area-atendida" },
   { label: "Loja de peças e equipamentos", href: "/pecas" },
   { label: "Sobre", href: "/sobre" },

@@ -8,6 +8,7 @@ import { categoryMeta } from "@/lib/part-categories";
 import { AddToCartButton } from "../add-to-cart-button";
 import { CartIndicator } from "../cart-indicator";
 import { ReviewFormClient } from "./review-form-client";
+import { ProdutosRelacionados } from "@/components/produtos-relacionados";
 import { Gallery } from "./gallery";
 
 export const dynamic = "force-dynamic";
@@ -48,9 +49,29 @@ export default async function ProdutoPage({ params }: { params: { id: string } }
       ? part.reviews.reduce((acc, r) => acc + r.rating, 0) / part.reviews.length
       : 0;
   const lowStock = part.stockQty > 0 && part.stockQty <= 3;
+  const _site = (process.env.NEXTAUTH_URL ?? "https://service-clinic.jgnext.com").replace(/\/$/, "");
+  const _imgs = Array.from(new Set([part.imageUrl, ...part.images].filter((u): u is string => !!u)));
+  const _ld = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: part.name,
+    sku: part.sku,
+    ...(part.description ? { description: part.description } : {}),
+    ...(part.brand ? { brand: { "@type": "Brand", name: part.brand } } : {}),
+    ...(_imgs.length ? { image: _imgs } : {}),
+    offers: {
+      "@type": "Offer",
+      url: `${_site}/pecas/${part.id}`,
+      priceCurrency: "BRL",
+      price: Number(part.salePrice).toFixed(2),
+      availability: part.stockQty > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+    ...(part.reviews.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: avgRating.toFixed(1), reviewCount: part.reviews.length } } : {}),
+  };
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(_ld).replace(/</g, "\\u003c") }} />
       <header className="mb-6">
         <a href="/" aria-label="Service Clinic — página inicial" className="inline-flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,6 +177,8 @@ export default async function ProdutoPage({ params }: { params: { id: string } }
           ) : null}
         </div>
       </div>
+
+      <ProdutosRelacionados partId={part.id} category={part.category} />
 
       <section className="mt-16 border-t border-border pt-8">
         <h2 className="font-display text-xl font-semibold text-fg">Avaliações</h2>

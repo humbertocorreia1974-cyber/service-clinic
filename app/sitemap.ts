@@ -31,12 +31,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
     });
 
-    dynamicRoutes = posts.map((p) => ({
+    const parts = await prisma.part.findMany({ where: { active: true, publicVisible: true }, select: { id: true, updatedAt: true } });
+    const partRoutes: MetadataRoute.Sitemap = parts.map((p) => ({ url: `${base}/pecas/${p.id}`, lastModified: p.updatedAt, changeFrequency: "weekly" as const, priority: 0.6 }));
+    dynamicRoutes = [...partRoutes, ...posts.map((p) => ({
       url: `${base}/blog/${p.slug}`,
       lastModified: p.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.6,
-    }));
+    }))];
   } catch {
     // banco indisponível no build — devolve só as rotas estáticas
   }
