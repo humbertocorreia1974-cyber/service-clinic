@@ -32,11 +32,16 @@ const LAUDO_TYPE_LABEL: Record<string, string> = {
   biosseguranca: "Biossegurança",
 };
 
-export default async function PortalPage() {
+const STAFF_PREVIEW = ["admin", "gerente", "atendente", "comercial", "vendas", "compras", "financeiro", "engenheiro"];
+
+export default async function PortalPage({ searchParams }: { searchParams?: { cliente?: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login?next=/portal");
 
-  const client = await prisma.client.findUnique({ where: { userId: session.user.id } });
+  const preview = !!searchParams?.cliente && STAFF_PREVIEW.includes(session.user.role ?? "");
+  const client = preview
+    ? await prisma.client.findUnique({ where: { id: searchParams!.cliente! } })
+    : await prisma.client.findUnique({ where: { userId: session.user.id } });
   if (!client) redirect("/dashboard");
 
   const [orders, partOrders, laudos] = await Promise.all([
@@ -77,6 +82,12 @@ export default async function PortalPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      {preview && (
+        <div role="status" className="mb-4 rounded-lg border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-fg">
+          <strong>Modo visualização:</strong> você está vendo o portal de <strong>{client.nomeFantasia}</strong>, como o cliente enxerga. As ações do cliente (aprovar, pagar, avaliar) são exclusivas dele.{" "}
+          <Link href="/areas" className="underline">Voltar à central de áreas</Link>
+        </div>
+      )}
       <h1 className="font-display text-2xl font-bold text-fg">Olá, {client.nomeFantasia}</h1>
       <p className="mt-1 text-sm text-fg-muted">Acompanhe suas ordens de serviço.</p>
 

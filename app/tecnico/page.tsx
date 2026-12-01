@@ -33,12 +33,15 @@ function rangeFor(periodo: string, turno: string | null) {
 export default async function TecnicoPage({
   searchParams,
 }: {
-  searchParams: { periodo?: string; turno?: string; regiao?: string };
+  searchParams: { periodo?: string; turno?: string; regiao?: string; tecnico?: string };
 }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login?next=/tecnico");
 
-  const technician = await prisma.technician.findUnique({ where: { userId: session.user.id } });
+  const preview = !!searchParams.tecnico && ["admin", "gerente", "atendente", "comercial", "vendas", "compras", "financeiro", "engenheiro"].includes(session.user.role ?? "");
+  const technician = preview
+    ? await prisma.technician.findUnique({ where: { id: searchParams.tecnico! } })
+    : await prisma.technician.findUnique({ where: { userId: session.user.id } });
   if (!technician) redirect("/dashboard");
 
   const periodo = ["hoje", "semana", "mes"].includes(searchParams.periodo ?? "") ? searchParams.periodo! : "hoje";
@@ -49,7 +52,7 @@ export default async function TecnicoPage({
 
   const orders = await prisma.serviceOrder.findMany({
     where: {
-      assignedToId: session.user.id,
+      assignedToId: technician.userId,
       status: { not: "cancelada" },
       ...(regiao ? { city: regiao } : {}),
       OR: [{ scheduledAt: { gte: start, lt: end } }, { scheduledAt: null }],
@@ -63,12 +66,18 @@ export default async function TecnicoPage({
   });
 
   function link(params: Record<string, string>) {
-    const sp = new URLSearchParams({ periodo, ...(turno ? { turno } : {}), ...(regiao ? { regiao } : {}), ...params });
+    const sp = new URLSearchParams({ periodo, ...(turno ? { turno } : {}), ...(regiao ? { regiao } : {}), ...(preview ? { tecnico: technician.id } : {}), ...params });
     return `/tecnico?${sp.toString()}`;
   }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
+      {preview && (
+        <div role="status" className="mb-4 rounded-lg border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-fg">
+          <strong>Modo visualização:</strong> você está vendo a área do técnico <strong>{technician.name}</strong>, como ele enxerga.{" "}
+          <Link href="/areas" className="underline">Voltar à central de áreas</Link>
+        </div>
+      )}
       <h1 className="font-display text-2xl font-bold text-fg">Minhas Ordens de Serviço</h1>
       <p className="mt-1 text-sm text-fg-muted">{technician.name}</p>
 

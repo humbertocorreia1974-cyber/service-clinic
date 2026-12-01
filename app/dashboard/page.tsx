@@ -18,6 +18,7 @@ const ATALHOS_ADMIN = [
   { href: "/leads", label: "Leads e Orçamentos" },
   { href: "/pecas/estoque", label: "Estoque de Peças" },
   { href: "/pecas/pedidos", label: "Pedidos da Loja" },
+  { href: "/financeiro", label: "Financeiro" },
 ];
 
 export default async function DashboardPage() {
@@ -37,7 +38,15 @@ export default async function DashboardPage() {
     <main className="mx-auto max-w-5xl px-6 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">Olá, {user?.name ?? user?.email}</h1>
       <p className="mt-1 text-sm text-fg-muted">Bem-vindo de volta ao Service Clinic.</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Link href="/areas" className="mt-6 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand/5 px-5 py-4 transition-colors hover:bg-brand/10">
+        <span>
+          <span className="block font-display text-base font-semibold text-fg">Central de áreas</span>
+          <span className="block text-sm text-fg-muted">Cliente, loja, técnica, econômica, vendas, controle e administrativa — todas as telas num só lugar.</span>
+        </span>
+        <span aria-hidden className="text-brand">→</span>
+      </Link>
+      <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-fg-muted">Acessos rápidos</h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {atalhos.map((a) => (
           <Link key={a.href} href={a.href}>
             <Card className="h-full transition-transform hover:-translate-y-1">

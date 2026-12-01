@@ -126,6 +126,7 @@ export function AppNav() {
           <img src="/logo.svg" alt="Service Clinic" className="h-12 w-12 rounded-xl shadow-md shadow-brand/20" />
           Service Clinic
         </Link>
+        <Link href="/areas" className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${pathname === '/areas' ? 'bg-brand/10 font-semibold text-brand' : 'text-brand hover:bg-brand/10'}`}>Áreas</Link>
         {LINKS.map((l) => {
           const active = pathname === l.href || pathname.startsWith(l.href + '/');
           return (
