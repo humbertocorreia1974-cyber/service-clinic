@@ -1,4 +1,5 @@
 import { JgnextAssistant } from "@/components/jgnext-assistant";
+import { AdminDataPill } from '@/components/admin-data-pill';
 import { A11yPolish } from '@/components/a11y-polish';
 import CookieConsent from '@/components/cookie-consent';
 import { AppNav } from "@/components/app-nav";
@@ -86,6 +87,7 @@ export default function RootLayout({
         <CookieConsent />
         <GuidePill />
         <div className="py-3 text-center"><a href="https://www.jgnext.com" target="_blank" rel="noopener" className="inline-block rounded-full bg-black/80 px-3 py-1 text-[11px] text-white/80 hover:text-white transition-colors">Feito com JGNEXT</a></div>
+        <AdminDataPill />
       </body>
     </html>
   );
