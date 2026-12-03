@@ -17,19 +17,19 @@ export const PACK: { agenda: AgendaCfg | null } = {
       {
         "field": "clientId",
         "model": "Client",
-        "label": "Client",
+        "label": "Cliente",
         "person": false
       },
       {
         "field": "patientId",
         "model": "Patient",
-        "label": "Patient",
+        "label": "Paciente",
         "person": false
       },
       {
         "field": "professionalId",
         "model": "Professional",
-        "label": "Professional",
+        "label": "Profissional",
         "person": true
       }
     ]

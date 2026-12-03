@@ -1,9 +1,19 @@
 // jgnext:admin-data — guarda de acesso + conversão de tipos do painel de dados (gerado a partir do schema.prisma).
 import { getServerSession } from 'next-auth';
 import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { MODELS, type ModelMeta } from '@/lib/admin-schema';
+import { verifyMobileToken } from '@/lib/mobile-token';
+
+/** Quem está pedindo: app nativo (Authorization: Bearer, acesso assinado) ou site (cookie do NextAuth). */
+async function callerEmail(): Promise<string | null> {
+  const auth = headers().get('authorization') || '';
+  if (/^Bearer\s+/i.test(auth)) return verifyMobileToken(auth.replace(/^Bearer\s+/i, '').trim());
+  const session: any = await getServerSession(authOptions as any);
+  return session?.user?.email || null;
+}
 
 const ADMIN = /^(admin|administrador|dono|owner|superadmin|super_admin|gerente)$/i;
 
@@ -11,8 +21,7 @@ type Guard = { error: NextResponse } | { meta: ModelMeta | null; db: any };
 
 /** Só o dono entra. `modelName === null` apenas confirma o acesso. `edit` bloqueia tabelas só-leitura de opções. */
 export async function guard(modelName: string | null, edit = false): Promise<Guard> {
-  const session: any = await getServerSession(authOptions as any);
-  const email = session?.user?.email;
+  const email = await callerEmail();
   if (!email) return { error: NextResponse.json({ error: 'Faça login para continuar.' }, { status: 401 }) };
   const me = await (prisma as any).user.findUnique({ where: { email }, select: { role: true } }).catch(() => null);
   if (!me || !ADMIN.test(String(me.role))) return { error: NextResponse.json({ error: 'Acesso restrito ao dono.' }, { status: 403 }) };
