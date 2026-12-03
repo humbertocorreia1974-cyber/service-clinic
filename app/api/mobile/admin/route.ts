@@ -22,7 +22,7 @@ export async function GET() {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-  const [osPorStatus, hoje, faturado, aReceber, leadsNovos, parts, clients, technicians] = await Promise.all([
+  const [osPorStatus, hoje, faturado, aReceber, leadsNovos, parts, clients, technicians, semTecnico] = await Promise.all([
     prisma.serviceOrder.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.serviceOrder.findMany({
       where: { scheduledAt: { gte: dayStart, lt: dayEnd }, status: { not: "cancelada" } },
@@ -36,6 +36,7 @@ export async function GET() {
     prisma.part.findMany({ where: { active: true }, select: { id: true, name: true, stockQty: true, minStockQty: true } }),
     prisma.client.findMany({ where: { active: true }, select: { id: true, nomeFantasia: true, addressCity: true }, orderBy: { nomeFantasia: "asc" }, take: 200 }),
     prisma.technician.findMany({ where: { active: true }, select: { id: true, name: true, cities: true }, orderBy: { name: "asc" } }),
+    prisma.serviceOrder.count({ where: { status: { in: ["aberta", "a_caminho", "em_andamento"] }, technicianId: null } }),
   ]);
 
   const status = Object.fromEntries(osPorStatus.map((s) => [s.status, s._count._all]));
@@ -52,6 +53,7 @@ export async function GET() {
         cobrancasPendentes: aReceber._count._all,
         leadsNovos,
         estoqueBaixo: estoqueBaixo.length,
+        semTecnico,
       },
       osPorStatus: status,
       hoje: hoje.map((os) => ({
