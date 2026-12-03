@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
+import { Bell, LayoutGrid, LogOut } from 'lucide-react';
 
 const LINKS = [{"href":"/servicos","label":"Serviços"},{"href":"/area-atendida","label":"Área Atendida"},{"href":"/pecas","label":"Peças"},{"href":"/blog","label":"Blog"}];
 const HIDE = [/^\/$/, /^\/login/, /^\/register/, /^\/redefinir-senha/, /^\/esqueci-senha/, /^\/recuperar/, /^\/termos/, /^\/privacidade/, /^\/cookies/, /^\/verificar/];
@@ -55,7 +56,7 @@ function NotificationBell() {
         className="relative rounded-md p-2 text-fg-muted hover:bg-surface-2 hover:text-fg"
         aria-label="Notificações"
       >
-        🔔
+        <Bell className="h-5 w-5" aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
             {unread > 9 ? '9+' : unread}
@@ -121,24 +122,25 @@ export function AppNav() {
   const homeHref = role === 'cliente' ? '/portal' : role === 'tecnico' ? '/tecnico' : '/dashboard';
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
-      <nav className="mx-auto flex h-20 max-w-6xl items-center gap-1 overflow-x-auto px-4">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:h-20">
         <Link href={homeHref} className="mr-4 flex shrink-0 items-center gap-3 text-lg font-bold tracking-tight">
-          <img src="/logo.svg" alt="Service Clinic" className="h-12 w-12 rounded-xl shadow-md shadow-brand/20" />
-          Service Clinic
+          <img src="/logo.svg" alt="Service Clinic" className="h-10 w-10 rounded-xl shadow-md shadow-brand/20 sm:h-12 sm:w-12" />
+          <span className="hidden min-[400px]:inline">Service Clinic</span>
         </Link>
-        <Link href="/areas" className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${pathname === '/areas' ? 'bg-brand/10 font-semibold text-brand' : 'text-brand hover:bg-brand/10'}`}>Áreas</Link>
+        <Link href="/areas" className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${pathname === '/areas' ? 'bg-brand/10 font-semibold text-brand' : 'text-brand hover:bg-brand/10'}`}><LayoutGrid className="h-4 w-4" aria-hidden="true" />Áreas</Link>
         {LINKS.map((l) => {
           const active = pathname === l.href || pathname.startsWith(l.href + '/');
           return (
-            <Link key={l.href} href={l.href} className={`shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors ${active ? 'bg-brand/10 font-semibold text-brand' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
+            <Link key={l.href} href={l.href} className={`hidden shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors md:inline-flex ${active ? 'bg-brand/10 font-semibold text-brand' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
               {l.label}
             </Link>
           );
         })}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {showBell && <NotificationBell />}
-          <button onClick={() => signOut({ callbackUrl: '/' })} className="shrink-0 rounded-md px-3 py-1.5 text-sm text-fg-muted hover:text-fg">
-            Sair
+          <button onClick={() => signOut({ callbackUrl: '/' })} className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-fg-muted hover:text-fg" aria-label="Sair">
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Sair</span>
           </button>
         </div>
       </nav>

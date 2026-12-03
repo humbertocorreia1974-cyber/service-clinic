@@ -1,28 +1,24 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Building2, ClipboardList, Receipt, CheckCircle2, FileText, Package, ChevronRight, CalendarPlus, History } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Card, CardBody } from "@/components/ui/card";
 import { PortalServiceOrderCard } from "./service-order-card";
 import { buildPixPayload, getPixConfig } from "@/lib/pix";
 import { isMercadoPagoConfigured } from "@/lib/mercadopago";
+import { RoleHero, HeroStat, PreviewBanner, SectionHeading, EmptyState, brl } from "@/components/role-ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Portal do cliente · Service Clinic" };
 
-function formatBRL(v: unknown) {
-  const n = typeof v === "number" ? v : Number(v ?? 0);
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
 const PART_ORDER_STATUS_LABEL: Record<string, { label: string; tone: string }> = {
-  aguardando_pagamento: { label: "Aguardando pagamento", tone: "text-amber-500" },
-  pago: { label: "Pago", tone: "text-green-500" },
-  preparando: { label: "Preparando envio", tone: "text-brand" },
-  enviado: { label: "Enviado", tone: "text-brand" },
-  entregue: { label: "Entregue", tone: "text-green-500" },
-  cancelado: { label: "Cancelado", tone: "text-red-400" },
+  aguardando_pagamento: { label: "Aguardando pagamento", tone: "bg-amber-50 text-amber-800 ring-amber-200" },
+  pago: { label: "Pago", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+  preparando: { label: "Preparando envio", tone: "bg-sky-50 text-sky-800 ring-sky-200" },
+  enviado: { label: "Enviado", tone: "bg-sky-50 text-sky-800 ring-sky-200" },
+  entregue: { label: "Entregue", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+  cancelado: { label: "Cancelado", tone: "bg-red-50 text-red-700 ring-red-200" },
 };
 
 const LAUDO_TYPE_LABEL: Record<string, string> = {
@@ -80,115 +76,119 @@ export default async function PortalPage({ searchParams }: { searchParams?: { cl
   const pixConfig = getPixConfig();
   const mercadoPagoEnabled = isMercadoPagoConfigured();
 
+  const cards = orders.map((os) => {
+    const pendingInvoiceItem = os.invoiceItems.find((i) => i.invoice.status === "pendente");
+    const pendingInvoiceTotal = pendingInvoiceItem ? Number(pendingInvoiceItem.invoice.total) : null;
+    const pendingInvoiceId = pendingInvoiceItem ? pendingInvoiceItem.invoice.id : null;
+    // O payload Pix inclui o valor, então é gerado aqui (server-side) por cobrança.
+    const pixPayload =
+      pixConfig && pendingInvoiceTotal
+        ? buildPixPayload({ key: pixConfig.key, merchantName: pixConfig.merchantName, merchantCity: pixConfig.merchantCity, amount: pendingInvoiceTotal, txid: os.code })
+        : null;
+    return { os, pendingInvoiceTotal, pendingInvoiceId, pixPayload };
+  });
+  const abertas = cards.filter((c) => c.os.status !== "concluida");
+  const concluidas = cards.filter((c) => c.os.status === "concluida");
+  const aPagar = cards.reduce((s, c) => s + (c.pendingInvoiceTotal ?? 0), 0);
+
+  const renderCard = (c: (typeof cards)[number]) => (
+    <PortalServiceOrderCard
+      key={c.os.id}
+      id={c.os.id}
+      code={c.os.code}
+      type={c.os.type}
+      status={c.os.status}
+      technicianName={c.os.technician?.name ?? null}
+      technicianPhone={c.os.technician?.phone ?? null}
+      scheduledAt={c.os.scheduledAt ? c.os.scheduledAt.toISOString() : null}
+      totalValue={c.os.totalValue ? Number(c.os.totalValue) : null}
+      clientApprovedAt={c.os.clientApprovedAt ? c.os.clientApprovedAt.toISOString() : null}
+      review={c.os.review ? { rating: c.os.review.rating, comment: c.os.review.comment } : null}
+      pendingInvoiceTotal={c.pendingInvoiceTotal}
+      pendingInvoiceId={c.pendingInvoiceId}
+      pixPayload={c.pixPayload}
+      mercadoPagoEnabled={mercadoPagoEnabled}
+      readOnly={preview}
+    />
+  );
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      {preview && (
-        <div role="status" className="mb-4 rounded-lg border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-fg">
-          <strong>Modo visualização:</strong> você está vendo o portal de <strong>{client.nomeFantasia}</strong>, como o cliente enxerga. As ações do cliente (aprovar, pagar, avaliar) são exclusivas dele.{" "}
-          <Link href="/areas" className="underline">Voltar à central de áreas</Link>
+    <div className="pb-36">
+      <RoleHero image="/photos/clinic-reception.png" icon={Building2} eyebrow="Portal do cliente" title={`Olá, ${client.nomeFantasia}`} subtitle="Acompanhe seus atendimentos, pagamentos e laudos.">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <HeroStat icon={ClipboardList} value={String(abertas.length)} label="Em andamento" />
+          <HeroStat icon={Receipt} value={aPagar ? brl(aPagar) : "R$ 0"} label="A pagar" />
+          <HeroStat icon={CheckCircle2} value={String(concluidas.length)} label="Concluídas" />
         </div>
-      )}
-      <h1 className="font-display text-2xl font-bold text-fg">Olá, {client.nomeFantasia}</h1>
-      <p className="mt-1 text-sm text-fg-muted">Acompanhe suas ordens de serviço.</p>
+        {!preview ? (
+          <Link href="/orcamento" className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-accent px-5 font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110">
+            <CalendarPlus className="h-5 w-5" aria-hidden="true" />
+            Pedir novo atendimento
+          </Link>
+        ) : null}
+      </RoleHero>
 
-      <div className="mt-6 space-y-4">
-        {orders.length === 0 ? (
-          <Card>
-            <p className="text-sm text-fg-muted">Nenhuma ordem de serviço ainda.</p>
-          </Card>
-        ) : (
-          orders.map((os) => {
-            const pendingInvoiceItem = os.invoiceItems.find((i) => i.invoice.status === "pendente");
-            const pendingInvoiceTotal = pendingInvoiceItem ? Number(pendingInvoiceItem.invoice.total) : null;
-            const pendingInvoiceId = pendingInvoiceItem ? pendingInvoiceItem.invoice.id : null;
+      {preview ? (
+        <PreviewBanner>
+          <strong>Modo visualização:</strong> você está vendo o portal de <strong>{client.nomeFantasia}</strong>, como o cliente enxerga. Aprovar, pagar e avaliar são exclusivos dele.
+        </PreviewBanner>
+      ) : null}
 
-            // O payload Pix inclui o valor, então é gerado aqui (server-side)
-            // por cobrança, não globalmente — cada OS com cobrança pendente
-            // ganha seu próprio QR Code já com o valor certo preenchido.
-            const pixPayload =
-              pixConfig && pendingInvoiceTotal
-                ? buildPixPayload({
-                    key: pixConfig.key,
-                    merchantName: pixConfig.merchantName,
-                    merchantCity: pixConfig.merchantCity,
-                    amount: pendingInvoiceTotal,
-                    txid: os.code,
-                  })
-                : null;
+      <div className="mx-auto max-w-3xl px-4">
+        <SectionHeading icon={ClipboardList} title="Em andamento" count={abertas.length} />
+        <div className="space-y-4">
+          {abertas.length ? abertas.map(renderCard) : <EmptyState icon={ClipboardList} title="Nenhum atendimento em andamento" hint="Quando você pedir um serviço, ele aparece aqui com o técnico e o horário." />}
+        </div>
 
-            return (
-              <PortalServiceOrderCard
-                key={os.id}
-                id={os.id}
-                code={os.code}
-                type={os.type}
-                status={os.status}
-                technicianName={os.technician?.name ?? null}
-                scheduledAt={os.scheduledAt ? os.scheduledAt.toISOString() : null}
-                totalValue={os.totalValue ? Number(os.totalValue) : null}
-                clientApprovedAt={os.clientApprovedAt ? os.clientApprovedAt.toISOString() : null}
-                review={os.review ? { rating: os.review.rating, comment: os.review.comment } : null}
-                pendingInvoiceTotal={pendingInvoiceTotal}
-                pendingInvoiceId={pendingInvoiceId}
-                pixPayload={pixPayload}
-                mercadoPagoEnabled={mercadoPagoEnabled}
-              />
-            );
-          })
-        )}
-      </div>
+        {concluidas.length ? (
+          <>
+            <SectionHeading icon={History} title="Concluídas" count={concluidas.length} />
+            <div className="space-y-4">{concluidas.map(renderCard)}</div>
+          </>
+        ) : null}
 
-      <h2 className="mt-10 font-display text-lg font-bold text-fg">Laudos técnicos</h2>
-      <div className="mt-4 space-y-3">
-        {laudos.length === 0 ? (
-          <Card>
-            <p className="text-sm text-fg-muted">Nenhum laudo finalizado ainda.</p>
-          </Card>
-        ) : (
-          laudos.map((laudo) => (
-            <Link key={laudo.id} href={`/laudos/${laudo.id}`}>
-              <Card className="transition-transform hover:-translate-y-0.5">
-                <CardBody className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-fg">{laudo.title}</p>
-                    <p className="mt-0.5 text-xs text-fg-muted">
-                      {LAUDO_TYPE_LABEL[laudo.type] ?? laudo.type} · {laudo.code}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-xs font-medium text-brand">Ver laudo →</span>
-                </CardBody>
-              </Card>
-            </Link>
-          ))
-        )}
-      </div>
-
-      <h2 className="mt-10 font-display text-lg font-bold text-fg">Pedidos na loja de peças</h2>
-      <div className="mt-4 space-y-3">
-        {partOrders.length === 0 ? (
-          <Card>
-            <p className="text-sm text-fg-muted">Nenhum pedido de peças ainda.</p>
-          </Card>
-        ) : (
-          partOrders.map((order) => {
-            const status = PART_ORDER_STATUS_LABEL[order.status] ?? { label: order.status, tone: "text-fg-muted" };
-            return (
-              <Link key={order.id} href={`/pecas/pedido/${order.id}`}>
-                <Card className="transition-transform hover:-translate-y-0.5">
-                  <CardBody className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-fg">Pedido {order.code}</p>
-                      <p className={`mt-0.5 text-xs font-medium ${status.tone}`}>{status.label}</p>
-                    </div>
-                    <span className="shrink-0 font-display text-sm font-bold text-accent">
-                      {formatBRL(order.total)}
-                    </span>
-                  </CardBody>
-                </Card>
+        <SectionHeading icon={FileText} title="Laudos técnicos" count={laudos.length} />
+        <div className="space-y-3">
+          {laudos.length === 0 ? (
+            <EmptyState icon={FileText} title="Nenhum laudo finalizado ainda" hint="Os laudos emitidos pela nossa equipe ficam guardados aqui." />
+          ) : (
+            laudos.map((laudo) => (
+              <Link key={laudo.id} href={`/laudos/${laudo.id}`} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <FileText className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-fg">{laudo.title}</p>
+                  <p className="mt-0.5 text-xs text-fg-muted">{LAUDO_TYPE_LABEL[laudo.type] ?? laudo.type} · {laudo.code}</p>
+                </div>
+                <ChevronRight className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden="true" />
               </Link>
-            );
-          })
-        )}
+            ))
+          )}
+        </div>
+
+        <SectionHeading icon={Package} title="Pedidos na loja de peças" count={partOrders.length} />
+        <div className="space-y-3">
+          {partOrders.length === 0 ? (
+            <EmptyState icon={Package} title="Nenhum pedido de peças ainda" hint="Compre peças originais na nossa loja e acompanhe a entrega por aqui." />
+          ) : (
+            partOrders.map((order) => {
+              const status = PART_ORDER_STATUS_LABEL[order.status] ?? { label: order.status, tone: "bg-slate-100 text-slate-700 ring-slate-200" };
+              return (
+                <Link key={order.id} href={`/pecas/pedido/${order.id}`} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Package className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-fg">Pedido {order.code}</p>
+                    <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${status.tone}`}>{status.label}</span>
+                  </div>
+                  <span className="shrink-0 font-display text-base font-bold text-fg">{brl(Number(order.total))}</span>
+                </Link>
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );
