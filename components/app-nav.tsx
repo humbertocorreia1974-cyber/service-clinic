@@ -131,7 +131,7 @@ export function AppNav() {
         {LINKS.map((l) => {
           const active = pathname === l.href || pathname.startsWith(l.href + '/');
           return (
-            <Link key={l.href} href={l.href} className={`hidden shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors md:inline-flex ${active ? 'bg-brand/10 font-semibold text-brand' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
+            <Link key={l.href} href={l.href} className={`shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors max-md:!hidden ${active ? 'bg-brand/10 font-semibold text-brand' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
               {l.label}
             </Link>
           );

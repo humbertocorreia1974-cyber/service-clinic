@@ -38,13 +38,13 @@ export function RoleHero({
 
 export function HeroStat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 ring-1 ring-white/20 backdrop-blur">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand">
+    <div className="flex flex-col items-start gap-2 rounded-2xl bg-white/15 p-3 ring-1 ring-white/20 backdrop-blur sm:flex-row sm:items-center sm:gap-3 sm:px-4">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand sm:h-10 sm:w-10">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="font-display text-xl font-bold leading-none text-white">{value}</p>
-        <p className="mt-1 truncate text-xs text-white/80">{label}</p>
+        <p className="whitespace-nowrap font-display text-base font-bold leading-none text-white sm:text-xl">{value}</p>
+        <p className="mt-1 text-xs leading-tight text-white/85">{label}</p>
       </div>
     </div>
   );
