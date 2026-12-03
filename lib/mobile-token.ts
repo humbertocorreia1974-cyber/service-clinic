@@ -1,27 +1,34 @@
 // jgnext:admin-data — acesso assinado do app nativo do dono (cabeçalho Authorization: Bearer). Vale 30 dias.
 // Assinado com HMAC-SHA256 a partir do NEXTAUTH_SECRET do app: ninguém fora do servidor consegue fabricar um.
+// Só strings entram no crypto (Buffer como chave quebra a checagem de tipos em algumas versões do @types/node na Vercel).
 import crypto from 'crypto';
 
-const key = () => {
+const key = (): string => {
   const s = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
   if (!s) throw new Error('NEXTAUTH_SECRET ausente');
-  return crypto.createHash('sha256').update('jgnext-mobile:' + s).digest();
+  return crypto.createHash('sha256').update('jgnext-mobile:' + s).digest('hex');
 };
+const b64url = (s: string) => Buffer.from(s, 'utf8').toString('base64url');
+const sign = (payload: string) => crypto.createHmac('sha256', key()).update(payload).digest('base64url');
+
+/** Comparação em tempo constante de duas strings (evita descobrir a assinatura por tempo de resposta). */
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 export function signMobileToken(email: string, days = 30): string {
-  const payload = Buffer.from(JSON.stringify({ e: email, x: Math.floor(Date.now() / 1000) + days * 86400, v: 1 })).toString('base64url');
-  const sig = crypto.createHmac('sha256', key()).update(payload).digest('base64url');
-  return payload + '.' + sig;
+  const payload = b64url(JSON.stringify({ e: email, x: Math.floor(Date.now() / 1000) + days * 86400, v: 1 }));
+  return payload + '.' + sign(payload);
 }
 
 /** Devolve o e-mail do dono se o acesso for válido e não tiver vencido; senão null. */
 export function verifyMobileToken(token: string): string | null {
   try {
     const [payload, sig] = String(token || '').split('.');
-    if (!payload || !sig) return null;
-    const expected = crypto.createHmac('sha256', key()).update(payload).digest();
-    const got = Buffer.from(sig, 'base64url');
-    if (got.length !== expected.length || !crypto.timingSafeEqual(got, expected)) return null;
+    if (!payload || !sig || !sameText(sig, sign(payload))) return null;
     const d = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!d || typeof d.e !== 'string' || typeof d.x !== 'number' || d.x < Date.now() / 1000) return null;
     return d.e;
